@@ -1,0 +1,126 @@
+# Full path of a table = dir / name + ext
+# e.g. /EOIR Case Data/A_TblCase.csv
+# this catalogue is using the files from 09/01 as ground truth
+
+ext: csv
+
+groups:
+  case_data:
+    dir: "EOIR Case Data"
+    tables:
+      - A_TblCase
+      - A_TblCaseIdentifier
+      - B_TblProceedCharges
+      - B_TblProceeding
+      - D_TblAssociatedBond
+      - tbl_CasePriorityHistory
+      - tbl_Court_Appln
+      - tbl_Court_Motions
+      - tbl_CustodyHistory
+      - tbl_EOIR_Attorney
+      - tbl_JuvenileHistory
+      - tbl_Lead_Rider
+      - tbl_RepsAssigned
+      - tbl_schedule
+      - tblAppeal
+      - tblAppeal2
+      - tblAppealFedCourts
+      - tblProBono
+      - tblThreeMbrReferrals
+    header_overrides:
+      tbl_Court_Motions:
+        # header row has 41 names but every data row has 43 fields (verified
+        # with awk; both header and data rows are CRLF). The two trailing
+        # columns are unnamed in the source, so they get placeholder names.
+        # CR (Carriage Return, \r, 0x0D): Moves the cursor back to the start of the current line.
+        # LF (Line Feed, \n, 0x0A): Moves the cursor down to the next line.
+        # CRLF (\r\n): Combines both actions (returns to the left and moves down)
+        append_columns: [UNNAMED_42, UNNAMED_43]
+
+  lookup:
+    dir: "Lookup"
+    tables:
+      - tbl_br_DeductCodes
+      - tblAdjournmentcodes
+      - tblBarCodeType
+      - tblDecCode
+      - tblInmateHousing
+      - tblINSoffice
+      - tblLanguage
+      - tblLookUp_Appln
+      - tblLookup_BIACluster
+      - tblLookup_CasePriority
+      - tbllookup_Category
+      - tblLookup_INS_Clock_Entry_Status
+      - tblLookup_Juvenile
+      - tblLookup3MbrReferredReason
+      - tblLookupAlienNat
+      - tblLookUpAllegationStmt
+      - tblLookupAppealIssues
+      - tbllookupAppealType
+      - tblLookupBaseCity
+      - tblLookupBIA
+      - tblLookupBIADecision
+      - tblLookupBIADecisionType
+      - tblLookupBoardMotions
+      - tbllookupCal_Type
+      - tblLookupCallup_Reasons
+      - tblLookUpCaseIdentifier
+      - tblLookupCaseType
+      - tbllookupCharges
+      - tblLookupClaimedIssue
+      - tblLookupCommentTypeBoard
+      - tblLookupComponents
+      - tblLookupConsultedWith
+      - tblLookupContactChange
+      - tblLookupCountry
+      - tblLookupCourtAppDecisions
+      - tblLookupCourtDecision
+      - tblLookupCustodyStatus
+      - tblLookUpDDDecisionTypes
+      - tblLookupDistrictLocation
+      - tblLookupFedCourtDecision
+      - tblLookupFedCourtRemandTo
+      - tblLookupFeeStatus
+      - tblLookupFeeType
+      - tblLookupFiledBy
+      - tblLookupFiling_Method
+      - tblLookupFiling_Method_Party
+      - tblLookupFinalDisposition
+      - tblLookupHloc
+      - tblLookupHoldReason
+      - tblLookupHolidays
+      - tblLookupInmate
+      - tblLookUpINSAddress
+      - tblLookupINSLOC
+      - tblLookupINSTA
+      - tblLookupInTrPr
+      - tblLookupInTrPrAgenda
+      - tblLookupIntrPrLang
+      - tblLookupInTrPrLangGroup
+      - tblLookupJudge
+      - tblLookupJudgeBaseCity
+      - tblLookupMotionType
+      - tblLookupNationality
+      - tblLookupNOTICE
+      - tblLookupOAResponse
+      - tblLookupOfficeLocation
+      - tblLookupPriority
+      - tblLookupRegion
+      - tbllookupSchedule_Type
+      - tblLookupService_Method
+      - tblLookupSex
+      - tblLookupSpecialIssue
+      - tblLookupState
+      - tblLookupTranscribers
+      - tblLookupVote
+      - tblPanels
+      - tblResponsibleParty
+      - tblTeams
+      - tblTortureConvID
+
+# Non-table files (full filenames, since extensions differ)
+other:
+  - Readme.txt
+  - Schema_Related/Count.txt
+  - Schema_Related/EOIRDB_Schema.csv

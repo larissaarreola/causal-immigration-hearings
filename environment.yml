@@ -1,0 +1,25 @@
+name: imm-hearings
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - duckdb
+      - polars
+      - pyarrow
+      - pyyaml
+      - tqdm
+      - ipykernel
+      - pandas
+      - numpy
+      - matplotlib
+      - nbstripout
+      - seaborn
+      - plotly
+      - scipy
+      - statsmodels
+      - pyfixest
+      - kaleido
+      - geonamescache
