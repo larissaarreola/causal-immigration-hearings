@@ -4,7 +4,7 @@ Causal effect of being reassigned into a mega master hearing on outcomes in US i
 
 The pipeline goes from the raw EOIR release files to the figures and tables of the report. It ws ran on the Berkeley Savio cluster with Make, Slurm (sbatch), DuckDB (Python) and R, files will need to be adjusted to personal setup if reproduction of this work is considered.
 
-## Design of the research project
+## Design of the project
 
 - Unit: proceeding-case pair (`IDNPROCEEDING`, `IDNCASE`).
 - A **mega master hearing** is a master calendar hearing with 50 or more primary respondents (riders excluded) on the same date, city, judge and shift (AM or PM).
@@ -40,7 +40,7 @@ common/                 shared python helpers (config.py, latest_hearing.py)
 report/                 LaTeX sections, pdf output, figures and tables folders, these last two come directly from running 09_figures 
 ```
 
-Every task has the same format, this structure is inspired by ["The task is a quantum of workflow](https://hrdag.org/2016/06/14/the-task-is-a-quantum-of-workflow/):
+Every task has the same format, this structure is inspired by ["The task is a quantum of workflow"](https://hrdag.org/2016/06/14/the-task-is-a-quantum-of-workflow/):
 
 ```
 <task>/Makefile          what to build and in which order
@@ -105,7 +105,7 @@ cd 09_figures && make figures
 - `09_figures/output/figures/`: 7 figures (pdf and png).
 - `09_figures/output/tables/`: 3 tables (csv, md and tex).
 
-## Things to know before interpreting the results
+## Things to know
 
 - `Y_pre = 0` for every pair, so the DID estimate equals the post-period difference. Parallel trends cannot be tested, and identification rests on selection on observables.
 - Scheduled hearings are assumed to have happened. EOIR does not record reliably which ones did.
