@@ -1,0 +1,349 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{soul}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{nameref}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usetikzlibrary{positioning, arrows.meta, calc}
+
+\definecolor{bondcolor}{HTML}{B7CECE}
+\definecolor{removalcolor}{HTML}{BBBAC6}
+
+\doublespacing
+\title{Immigration Hearings \\ STAT 256 - Causal Inference Final Project}
+\author{Larissa Arreola}
+\date{\today}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{Introduction}
+\label{sec:intro}
+The Executive Office of Immigration Review (EOIR) is an affiliate office of the Department of Justice (DOJ) that is in charge of trying and issuing decisions on immigration cases. According to \cite{eoirwebsite} these tasks are done ``fairly, expeditiously, and uniformly interpreting and administering the Nation's immigration laws.'' The tasks that EOIR carries out daily across the United States, through 58 courts and the Board of Immigration Appeals \cite{nif}, include: conducting immigration court proceedings (such as removal proceedings), appellate reviews (such as asylum claims), and administrative hearings. 
+
+The population that ends up in immigration court is composed mainly of undocumented individuals, legal permanent residents, or foreign nationals after detention at the border, committing a crime, having an application denied by Immigration (USCIS), their visa has expired or, after violating the terms of their visa \cite{bailey}. So, just for being a foreign national, the possibility of facing immigration court at some point while in the United States is almost a consequence of not being born in the U.S. Being called to immigration court means that the U.S. is trying to deport us \cite{bailey}.
+
+As mentioned before, an immigrant could be apprehended at the border or in the interior of the country. When the former happens, the non-citizen is often subject to an expedited removal process \cite{congressinfo}; when it's the latter case, a formal proceeding takes place in front of an immigration judge (IJ) at the EOIR.
+Under the U.S. Constitution, everyone, not just U.S. citizens have basic rights. In an immigration court, these include: the right to  seek asylum or other relief from removal, to appeal an adverse decision or judicial review of a final order of removal, to have their cases be presented (this includes presenting testimony and evidence) and heard, and lastly, respondents have the right to seek counsel, however, unlike what we always hear in mainstream media, respondents in immigration court, because of its civil (and not criminal) nature, have the right to counsel but they are not provided with an attorney free of charge if they cannot afford one. According to \cite{nif}, in 2016, the American Immigration Council found that only 37 \% of immigrants secured legal representation in their deportation proceedings. Based on \cite{bailey} by having an experienced attorney, a respondent has the best chance at staying in the United States.
+
+Figure \ref{fig:removal_proceedings} shows a simplified diagram to briefly explain how a formal removal proceeding is carried out by EOIR and what it involves. The diagram is heavily inspired by the one in \cite{congressinfo}. The clarity we are aiming to provide here is relevant because removal processes are complex by nature, and so is the data that these processes produce, the same data we will be working with for this project. As a disclaimer, we will skip some terminology that might be relevant for potential future iterations of this work, but not for the present edition.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.2cm,
+    >=Latex,
+    font=\sffamily\small,
+    % Base box styles
+    base/.style={
+        rectangle,
+        rounded corners=3pt,
+        align=center,
+        minimum width=2.8cm,
+        minimum height=0.85cm,
+        draw=black!35,
+        line width=0.6pt,
+        inner sep=6pt
+    },
+    startbox/.style={
+        base,
+        %fill=blue!8!white,
+        draw=blue!40!black!40,
+        minimum width=7.5cm
+    },
+    bondbox/.style={
+        base,
+        fill=bondcolor,
+        draw=bondcolor!60!black,
+        minimum width=3.1cm
+    },
+    removalbox/.style={
+        base,
+        fill=removalcolor,
+        draw=removalcolor!60!black,
+        minimum width=3.4cm
+    },
+    sidebox/.style={
+        base,
+        fill=removalcolor!65!white,
+        draw=removalcolor!60!black,
+        minimum width=2.4cm,
+        font=\sffamily\footnotesize
+    },
+    mchbox/.style={
+        removalbox,
+        line width=1.1pt,
+        draw=removalcolor!45!black,
+        font=\sffamily\small\bfseries
+    },
+    header/.style={
+        font=\sffamily\footnotesize\bfseries,
+        text=black!75,
+        align=center
+    },
+    arrow/.style={
+        ->,
+        line width=0.8pt,
+        draw=black!60
+    }
+]
+
+% --- How It Begins / NTA ---
+\node[startbox] (begin) {
+    \textbf{Begins with issuance of Notice to Appear (NTA)}\\
+    \footnotesize DHS files a charging document with the immigration court
+};
+
+% --- Branch Split ---
+\coordinate (split) at ($(begin.south)+(0,-0.45)$);
+
+% Left Branch: Bond Proceedings (simplified)
+\node[header, below left=0.8cm and -1cm of begin] (bond_lbl) {Bond Proceedings};
+\node[bondbox, below=0.35cm of bond_lbl] (bond) {
+    Custody Review\\
+    \footnotesize\textit{(Optional, if detained)}
+};
+\node[bondbox, below=0.35cm of bond] (bond2) {
+    Continues...\\
+    \footnotesize\textit{(But not explained here)}
+};
+
+% Right Branch: Formal Removal Proceedings
+\node[header, below right=0.8cm and -2cm of begin] (rem_lbl) {Formal Removal Proceedings};
+\node[mchbox, below=0.35cm of rem_lbl] (mch) {
+    Master Calendar\\Hearing(s)
+};
+
+% Main vertical flow under Master Calendar
+\node[removalbox, below=0.9cm of mch] (merits) {Merits Hearing};
+\node[removalbox, below=0.8cm of merits] (ij) {IJ Decision};
+\node[removalbox, below=0.8cm of ij] (appeal) {Appeal};
+\node[removalbox, below=0.8cm of appeal] (cont) {Continues...\\
+    \footnotesize\textit{(But not explained here)}};
+
+% Side outcomes from MCH / Merits
+\node[sidebox, left=0.9cm of merits] (vd) {Voluntary\\Departure (VD)};
+\node[sidebox, right=0.9cm of merits] (inabs) {\textbf{In Absentia Order}\\(Failure to Appear)};
+
+% --- Arrows ---
+% Split from NTA
+\draw[line width=0.8pt, draw=black!60] (begin.south) -- (split);
+\draw[arrow] (split) -| (bond_lbl.north);
+\draw[arrow] (split) -| (rem_lbl.north);
+
+% Headers to boxes
+\draw[arrow] (bond_lbl.south) -- (bond.north);
+\draw[arrow] (rem_lbl.south) -- (mch.north);
+
+% Main vertical flow
+\draw[arrow] (bond.south) -- (bond2.north);
+\draw[arrow] (mch.south) -- (merits.north);
+\draw[arrow] (merits.south) -- (ij.north);
+\draw[arrow] (ij.south) -- (appeal.north);
+\draw[arrow] (appeal.south) -- (cont.north);
+
+% Branching to VD and In Absentia
+\draw[arrow] (mch.west) -| (vd.north);
+\draw[arrow] (merits.west) -- (vd.east);
+
+\draw[arrow] (mch.east) -| (inabs.north);
+\draw[arrow] (merits.east) -- (inabs.west);
+
+\end{tikzpicture}
+\caption{Simplified overview of U.S. immigration court removal proceedings.}
+\label{fig:removal_proceedings}
+\end{figure}
+
+To understand the diagram, we will explain some of the terms used in it.
+\begin{itemize}
+    \item \textbf{Bond proceedings: } These are not relevant to the present work; nonetheless, they are shown for completeness, since these only apply if the immigrant was detained. Removal proceedings can be carried out with the respondent in freedom, which is the case for most respondents.
+    \item \textbf{Master Calendar Hearings: } These types of hearings are designed to be the first contact of EOIR with the respondent. They are designed to address the charges the U.S. has against them to be removed from the country, and what they, in turn, claim to obtain relief from it.
+    \item \textbf{\textit{In Absentia} (Order of removal): } When a non-citizen fails to appear for their corresponding scheduled hearing, the ``automatic'' outcome the IJ issues is an \textit{in absentia} order of removal 
+    
+\end{itemize}
+
+While these processes so far seem to be mapped out, clearly established, and communicated, there are a myriad of factors that interfere with them. Perhaps the most important one, is that the EOIR, because it depends on the DOJ, is heavily influenced by political spheres. As conveyed by \cite{aila}, \textit{``[...] Since taking office, the Administration has aggressively exploited this weakness by firing over 100 judges, stripping the ones who remain of their authority, pressuring them to deny immigrants their due process, and subjecting them to quotas that require them to deport and detain large numbers of people.''} Contrary to federal judges, immigration judges lack judicial independence and are not granted life tenure \cite{nif}. 
+
+Another pressing issue is that the immigration court system is heavily underfunded relative to other immigration branches, such as immigration enforcement agencies \cite{mpi}. Paired with the increase in immigration enforcement in recent years, the backlog of cases has reached as high as 4.8 million in early 2025 \cite{pressreleaseEOIR}. As of December, 2026, the backlog has around 2.8 million cases. The consequences are respondents' due processes often being compromised, for the sake of speed. A governmental ``strategy'' that has been observed since May 2026 is the increase in so-called \textit{``Mega master hearings''}. While there is no official definition for these hearings, immigration lawyers and activists use this term to refer to master hearings that have an unsually large number of respondents scheduled for the same master hearing time slots, allocating on average less than 2 mins of ``hearing'' time per respondent \cite{austinkocher}.
+
+In this context, since there is no formal nor official definition for this phenomenon, we will be operating under our own defintion of \textit{mega master calendar hearing}\footnote{Informed by sources such as \cite{austinkocher} or \cite{bklgjuly}.}, that is:
+
+\begin{center}
+    \textit{A mega master hearing is a master calendar hearing where 50 or more primary respondents are scheduled for a hearing on the same date, city, judge and shift (AM or PM). }
+\end{center}
+
+Some clarifications: (i) when a hearing is scheduled (and recorded) it doesn't necessarily happen when it is recorded it will, however, because of the somewhat chaotic nature of the data, tracking which hearings actually happen is nearly impossible, so we need to operate under the assumption that if a hearing was scheduled, it happened; (ii) while case numbers are assigned individually, cases are not always independent. For example, for families where children are involved, each family member has a case number assigned, but one case number is selected to be the ``leader'' of other cases (known as ``riders''). This lead case is usually responsible for the other cases, paperwork and filing documents is done as a group, because of this structure, we are exclusively accounting for primary cases (which encompasses leaders and standalone cases); (iii) shift is a constructed variable based on the starting time assigned for the hearing, while some hearings may look like are not happening at the same time, judges usually have allocated afternoon or morning dockets that are dedicated for master hearings \cite{austinkocher}, if many people are scheduled for the same 5-hour shift, for instance, a delay in the first few cases will delay the rest of the shift. We define shifts from 5 AM to 11:59 AM (morning shift) and 12 PM to 7 PM (afternoon shift).
+
+One last clarification is important here, every time a hearing is scheduled in an immigration court a record is created in the hearings table (we will dive deeper into data in the \hyperref[sec:data]{Data} section), but this record is subject to change at any point in time and for any of the fields available (such as hearing time, hearing date, judge, court, etc.). So, one could say, this record is alive so long the hearing is not canceled or has actually happened. If the hearing is canceled, a new record will be created for the same proceeding id-case id pair \footnote{From \cite{manualeoir}, ``A “case” is defined as a collection of “proceedings,” during which hearings are conducted and an immigration judge makes a ruling. Cases may have multiple proceedings, and proceedings can have multiple hearings. At the proceeding level, immigration judges may make decisions that result in a completed case, such as a grant of relief or removal order, or a decision that results in the creation of a new proceeding, such as a Change of Venue (COV)''}. This is especially important because our case study here relies on the very fact that respondents may have had a (non-mega) master hearing ``re-scheduled'' to a \textit{mega master hearing}.
+
+In this work, we make use of the causal inference toolkit for panel data to estimate the causal effect of reassignment into \textit{mega master} calendar hearings on respondent outcomes, specifically \textit{in absentia} removal orders, case completion rates, and legal representation. Because EOIR administrative records overwrite scheduled hearing dates whenever cases are reset, relying on a single cross-sectional snapshot risks retrospective selection bias. To overcome this, we construct a longitudinal cohort panel by linking multiple sequential EOIR Freedom of Information Act (FOIA) data releases spanning March through September 2026 at the proceeding-case level (using \texttt{IDNPROCEEDING}--\texttt{IDNCASE}).
+
+Freezing a baseline risk set in March 2026 (Drop 1) composed strictly of open proceedings\footnote{Per \cite{manualeoir}, an open proceeding is one such that it doesn't have a completion date recorded or a decision recorded isn't a COV, transfer, or
+administrative closure. We are mainly going to use the completion date as a tracker.} scheduled on standard, strict ``normal'' non-mega master dockets ($\le 25$ respondents per judge half-day session), we decide on pre-treatment covariates, like court location, nationality, custody status, and initial representation, before any reassignment occurs. We then use the May 2026 release (Drop 2) to define treatment as reassignment into a mega master session ($\ge 50$ respondents), comparing these reassigned cases against a control group remaining on standard dockets, and track final outcomes in the September 2026 release (Drop 4, we have 4 drops in total, but decided on using only 3, that is why it might seem like we skipped one). To identify the average treatment effect on the treated (ATT), we employ canonical and conditional Difference-in-Differences (DID) alongside Abadie's inverse probability weighting DID (IPW-DID) estimator, clustering standard errors at the immigration court level to account for within-court correlation. Finally, recognizing that broader 2026 enforcement shifts may affect both treated and control dockets simultaneously, we conduct robustness checks comparing intention-to-treat and never-treated control cohorts.
+
+
+\section*{Data}
+\label{sec:data}
+
+EOIR releases data every month in the form of a link on their FOIA Library webpage \cite{eoirfoia}. When clicking this link, a zip folder is downloaded. These folders contain around 4 GB of (compressed) data. The releases are appended versions of previous releases. What this means is that every month EOIR adds new rows to existing tables and releases the entire tables. The difference between month 1 tables and month 2 tables is really just the rows that were added to month 1's release for month 2, these result in every month having a lot of repeated records, especially for more ``static'' tables, but at the same time it proves very useful when trying to compare what changed in the existing rows that are constantly changing (such as in the hearings table) from month to month. 
+
+There are 19 main tables contained in the releases, connected by different id keys, among them we can find the hearings table (tbl\_schedule), proceedings table (B\_tblProceeding), cases table (A\_TblCase), lead and riders table (tbl\_Lead\_Rider), appeals and many more. Additionally, there are other (approx.) 78 lookup or catalogue tables, that contain a lot of the descriptions for certain codes used in the main tables, for example judges' decisions can be catalogued in a finite number of possibilities, these are encoded and repeated throughout the proceedings table, to decode them, there is a lookup table that explains each one (not very) clearly.
+
+Besides the huge amount of data that we get month to month\footnote{October 2026's release for hearings table contains ~48 million rows.}, these tables are also a testimony of how processes in immigration courts and information recording have evolved throughout the years, so tables often contain columns or even values that at some point became obsolete but were never removed from the data. A lot of time has to be invested in trying to understand how the raw data works, leaving aside the fact that a lot of the information encoded is heavily reliant on understanding the Law. And even with a clear and expert understanding of Immigration Law (which in itself is very complex), many of the information encoded is not necessarily reflective of what the processes look like in real life, such is the case, for example, for the \textit{end time} of hearings, while a time is recorded in some cases, this does not reflect reality, many occassions this time is recorded prior to the hearing actually happening, not when it actually ended \cite{ddpcodebook}.
+
+As we mentioned, there is one unique \href{https://fileshare.eoir.justice.gov/EOIR\%20Case\%20Data.zip}{link} that contains the monthly data drops, that is, every month you click the same link, but receive a different file \footnote{This was true until the October 2026 data release, now in the \cite{eoirfoia} website there is an additional link for November's release, which makes me wonder if they are going to start releasing a link per month. This is one example of how quickly things evolve.}. As one can imagine, this is tremendously impractical if for any reason one wanted past months' releases. Logically one would think that it doesn't matter because they are incremental releases, however, once again, we are not dealing with static data, so there are definitely changes from month to month that aren't reflected with every release. Luckily, we were able to accumulate four different data drops for 2026 dating back to March 2026 and until September 2026, out of which we will be using just three (March, May and September). These sequential data releases can be found on \href{https://huggingface.co/datasets/larissaarreola/eoir-panel-data}{this Hugging Face repository}.
+
+While one could say that a good third of the code produced for this project was dedicated to causal inference, the majority of it was dedicated to processing the data. Such code can be found in \href{https://github.com/larissaarreola/causal-immigration-hearings/tree/main}{this GitHub repository}. More information of the code itself can be found in the README. Processing included tasks such as creating a \textit{mega master} category, joining hearings, proceedings and cases tables to obtain covariates, filtering by open proceedings.
+
+
+Since EOIR does not have an official flag for \textit{mega master} hearings, we have to construct this category from scratch using the hearings table (\texttt{tbl\_schedule}), following the definition stated in the \nameref{sec:intro}. Specifically, we define a single ``session'' by grouping master calendar hearings (using different \texttt{SCHEDULE\_TYPE} values) by court location, judge, hearing date, and morning/afternoon slot: (\texttt{BASE\_CITY\_CODE}, \texttt{IJ\_CODE}, \texttt{ADJ\_DATE}, \texttt{ADJ\_TIME\_START}). For each session, we count the number of distinct cases (\texttt{IDNCASE}) scheduled to appear (excluding riders via \texttt{tbl\_Lead\_Rider} so that we count primary respondents). A crucial detail in the processing order is that we compute these session sizes on the \textit{full, unfiltered} \texttt{tbl\_schedule} table first. Then we, drop closed proceedings and join covariates. We flag a session as a \textit{mega master} if it has 50 or more respondents ($\ge 50$), and as a \textit{normal} master docket if it has 25 or fewer ($\le 25$). Sessions falling in between (26--49 respondents) are treated as an ambiguous buffer zone and excluded from our main comparison so that we keep a sharp contrast between treated and control dockets (though we check sensitivity to binary cutoffs in our \nameref{sec:robust} section).
+
+To build a clean longitudinal panel from our three releases, our unit of analysis is the proceeding--case pair (\texttt{IDNPROCEEDING}--\texttt{IDNCASE}). Using the hearings ids sounded tempting (\texttt{IDNSCHEDULE}) to link records across months but when a respondent's hearing gets reset or pulled forward into a mega master docket, EOIR sometimes generates a brand-new \texttt{IDNSCHEDULE} row under the same proceeding rather than updating the old one in place, we didn't want to overlook those cases. Each of the three drops serves one specific role in our $2 \times 2$ design:
+\begin{itemize}
+    \item \textbf{March 2026} (Pre-treatment baseline, $t = \text{pre}$): We freeze our baseline risk set of open proceedings currently scheduled on normal, non-mega master dockets ($\le 25$ respondents), defines pre-treatment covariates $X_i$, and ensures $Y_{i,\text{pre}} = 0$ by construction.
+    \item \textbf{May 2026} (Treatment assignment, $G_i$): We label whether each proceeding from the March cohort was reassigned into a mega master session ($\ge 50$ respondents, $G_i = 1$) or remained on a standard (``normal'') docket ($\le 25$ respondents, $G_i = 0$).
+    \item \textbf{September 2026} (Post-treatment outcomes, $t = \text{post}$): We measure final outcomes $Y_{i,\text{post}}$ roughly four months after the May reassignment, giving cases as much time as possible to actually reach a disposition or file representation.
+\end{itemize}
+
+
+\section*{Estimation}
+\label{sec:estimation}
+
+As mentioned, the unit of analysis is the proceeding--case pair $i$, as a reminder, this shows up in the data as a single row. For every pair in the March baseline we observe the treatment indicator $G_i$ defined from the May release ($G_i = 1$ if the pair was reassigned into a mega master hearing, $G_i = 0$ if it stayed on a normal docket), a vector of pre-treatment covariates $X_i$ measured in March, and three binary outcomes measured in the September release: whether an \textit{in absentia} order was issued, whether the case was completed, and whether an attorney of record appears in the schedule. We write $\Delta Y_i = Y_{i,\text{post}} - Y_{i,\text{pre}}$ for the change in each outcome. Our target is the average treatment effect on the treated,
+\begin{equation}
+\tau_{ATT} = \operatorname{E}\left[\,Y_{i,\text{post}}(1) - Y_{i,\text{post}}(0) \mid G_i = 1\,\right],
+\end{equation}
+that is, how much the outcomes of reassigned respondents differ from what we would have seen had they stayed on their normal docket.
+
+Before describing the estimators, it is worth being upfront about what our panel can and cannot identify. By construction, the March risk set contains only open proceedings with no recorded \textit{in absentia} order and no completion date, so $Y_{i,\text{pre}} = 0$ for the \textit{in absentia} and completion outcomes for every pair, treated or not. For simplicity we also set $Y_{i,\text{pre}} = 0$ for the attorney outcome and handle initial representation as a covariate instead, because whether a respondent already had a lawyer in March is a strong predictor of both treatment and the outcome. The consequence is that $\Delta Y_i$ is just the September outcome, and the difference-in-differences estimand collapses into a post-period comparison between treated and control pairs. The conditional parallel trends assumption therefore cannot be tested, and it is equivalent to saying that, given $X_i$, reassignment into a mega master is as good as random with respect to the outcomes we measure. We are using the DID machinery mainly for its estimators and its inference tools, and we read our estimates with this selection-on-observables assumption in mind.
+
+We estimate $\tau_{ATT}$ in three increasingly demanding ways, for each of the three outcomes.
+
+\textbf{Model 1: raw difference.} We regress $\Delta Y_i$ on $G_i$ with no controls, $\Delta Y_i = \alpha + \tau G_i + \varepsilon_i$. With $Y_{i,\text{pre}} = 0$ this is the difference in September means between treated and control pairs.
+
+\textbf{Model 2: conditional DID.} We add court fixed effects (the drop 1 \texttt{BASE\_CITY\_CODE}), nationality (\texttt{NAT}), custody status (\texttt{CUSTODY}) and an indicator for having an attorney in March, $\Delta Y_i = \alpha_{c(i)} + \tau G_i + X_i'\beta + \varepsilon_i$. The court fixed effects mean that treated pairs are compared with control pairs scheduled in the same immigration court, which matters because courts differ a lot in how they handle dockets. This model was estimated with the \texttt{fixest} package \cite{fixest}.
+
+\textbf{Model 3: IPW-DID.} We estimate a propensity score $\hat{e}(X_i) = P(G_i = 1 \mid X_i)$ with a logit using the same covariates as Model 2, and reweight control pairs so that they resemble the treated ones:
+\begin{equation}
+\hat{\tau}_{IPW} = \frac{1}{\hat{p}} \cdot \frac{1}{N}\sum_{i=1}^{N} \frac{G_i - \hat{e}(X_i)}{1 - \hat{e}(X_i)}\,\Delta Y_i, \qquad \hat{p} = \frac{1}{N}\sum_{i=1}^{N} G_i .
+\end{equation}
+We report this unnormalized version and the normalized (Hájek) version, in which the weights of the control group are rescaled to sum to one. The normalized version is more stable when a few control pairs get very large weights.
+
+Standard errors are clustered at the court level in Models 1 and 2. For Model 3 we use a court-clustered bootstrap with 200 replications, resampling courts with replacement and re-estimating the propensity score in every draw, so that the uncertainty from the first stage is included. We run every model on two samples. The \textit{normal} sample is the one described in the introduction: pairs scheduled in March on dockets of 25 respondents or fewer, with $G_i = 1$ for pairs that moved into a mega master and $G_i = 0$ for pairs still on dockets of 25 or fewer in May. Pairs that ended up on an in-between docket (26 to 49 respondents) have no clean treatment status and are dropped. The \textit{non-mega} sample is broader: it takes every March pair that was not in a mega master, and defines $G_i = 1$ if the pair moved into one by May. In both samples we drop courts with no treated pair, since they provide no within-court comparison, which leaves 47 courts in the normal sample and 52 in the non-mega one. Finally, each model is estimated twice, once with all control pairs (an intention-to-treat style comparison) and once excluding \textit{late switchers}, that is, control pairs that were not in a mega master in May but were in one by the September release. These variants are discussed in the \nameref{sec:robust} section.
+
+All data processing was done in Python with DuckDB, and the estimation in R. The code is in the GitHub repository mentioned in the \nameref{sec:data} section.
+
+\section*{Results}
+\label{sec:results}
+
+We can see in Table \ref{tab:sample} how the samples were built. The normal sample has roughly 610,000 pairs, of which 5,084 are treated, while the non-mega sample has about 1.85 million pairs, of which 62,484 are treated. Mega masters are therefore a small share of the pairs in our baseline, even though they affect a large number of people in absolute terms. The late switchers are not a small group either: 23,709 pairs in the normal sample and 182,536 in the non-mega sample were control pairs in May and ended up in a mega master by September.
+
+\begin{table}[htbp]
+\centering
+\caption{Construction of the analysis samples}
+\label{tab:sample}
+\input{tables/table1_sample.tex}
+\end{table}
+
+Of all master hearings, we can compare the \textit{mega masters} on figure \ref{fig:masters} over time. As we can see, there is a clear increase in the mega master phenomenon in 2026, while the dates aren't very clear on the x-axis, data drops are all from 2026, right around the time of the peak.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/fig1_masters_over_time.pdf}
+\caption{Master hearing groups per month since 1996 (same city, judge, shift and date), all versus mega masters, and the share of master-hearing respondents scheduled in mega masters. Dotted lines mark the data drops. (Dates are not very clear, sorry about that).}
+\label{fig:masters}
+\end{figure}
+
+As one can imagine, reassignment into a mega master was not random. Figure \ref{fig:balance} plots standardized mean differences between treated and control pairs before any adjustment. The largest gap by far is representation: in the normal sample 29.8 \% of treated pairs already had an attorney in March against 19.4 \% of control pairs. In the non-mega sample the gap is much smaller (19.0 against 17.5 \%). Which is why we had to control for initial representation in Models 2 and 3, and it's important to keep in mind when understading the attorney outcome, largely explained by who already had a lawyer.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig5_balance.pdf}
+\caption{Standardized mean differences between treated and control pairs at baseline, before adjustment. Dashed lines at $\pm 0.1$.}
+\label{fig:balance}
+\end{figure}
+
+In the \textit{normal} sample (i.e. the one that had 25 or under scheduled respondents), control pairs have an \textit{in absentia} rate of 7.9 \%, a completion rate of 16.6 \% and an attorney rate of 23.6 \% in September, while treated pairs have 15.9, 30.5 and 40.4 \% respectively. In the non-mega sample the control means are 8.6, 17.6 and 22.7 \% and the treated means are 16.1, 29.8 and 28.4 \% (Figure \ref{fig:raw}). Reassigned pairs have roughly twice the \textit{in absentia} rate of the pairs that stayed on regular dockets, in both samples.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_raw_rates.pdf}
+\caption{Outcome rates in September by treatment status, with 95 \% intervals.}
+\label{fig:raw}
+\end{figure}
+
+Table \ref{tab:main} and Figure \ref{fig:forest} show the estimates. All numbers are in percentage points, relative to the control means given in the table.
+
+\begin{table}[htbp]
+\centering
+\caption{Effect of reassignment into a mega master hearing on outcomes in September (percentage points; standard errors in parentheses)}
+\label{tab:main}
+\small
+\input{tables/table3_results.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_forest.pdf}
+\caption{Estimated effects with 95 \% confidence intervals, by outcome, sample and model.}
+\label{fig:forest}
+\end{figure}
+
+\textbf{In absentia orders -} This is the clearest result (and probably the one we were more interested on). Being reassigned to a mega master increases the probability of receiving an \textit{in absentia} order by about 7 to 8 percentage points in every model and in both samples, which is close to doubling the control mean of 8 to 9 \%. The estimate barely moves when we add court fixed effects, covariates, or inverse probability weights, which suggests that this effect is not explained by the baseline differences in Figure \ref{fig:balance}.
+
+\textbf{Case completion - } Cases completion (measured by having a completion date recorded) also increases. In the non-mega sample the estimates are stable across models, around 12 to 12.6 points, against a control mean of 17.6 \%. In the normal sample the raw gap is 13.9 points, but it shrinks to about 7 points under IPW-DID, with a standard error of about 4 points, so the evidence there is weaker. Since, in theory, an \textit{in absentia} order closes the case, completion and \textit{in absentia} orders are linked mechanically. In the raw means, \textit{in absentia} orders account for about 58 \% of the additional completions in the normal sample and about 62 \% in the non-mega sample, so a good part of the faster completion is respondents being ordered removed because of not being present at the hearing.
+
+\textbf{Attorney on schedule -} The raw gap in representation is large (16.7 points in the normal sample, 5.7 in the non-mega one), but it shrinks sharply once we control for initial representation, which tells us that most of the difference comes from who already had a lawyer in March. We do not read the attorney estimates as evidence that mega masters change access to counsel, and we come back to this in the \nameref{sec:discussion} section.
+
+
+\section*{Robustness checks}
+\label{sec:robust}
+
+The estimates above rest on a few choices we made, so we need to check if they do not interfere with our results. The checks below use the same outcomes, models and clustering as the main specification, and their estimates are in Table \ref{tab:main} and Figure \ref{fig:forest}.
+
+\textbf{Sample definition.} The normal sample delimits clearly between treated and control dockets (25 or fewer against 50 or more respondents) at the cost of discarding pairs on in-between dockets. The non-mega sample keeps them, so it tests whether our conclusions depend on that buffer zone. The \textit{in absentia} effect is practically the same in both samples, and the completion effect is, if anything, more stable in the non-mega sample. The normal sample is the more demanding one: it has fewer treated pairs and a larger baseline imbalance in representation, and as such we lose precision. We thus conclude that the results do not depend on the cutoff, but the size of the completion effect does.
+
+\textbf{Intention-to-treat versus never-treated controls.} Some control pairs are not in a mega master in May but are in one by September. If mega masters also affect these pairs, keeping them in the control group biases our estimates toward zero. We therefore re-estimate every model dropping late switchers, so that controls are pairs that never saw a mega master over the period (see the second variant in Table \ref{tab:main}). The \textit{in absentia} estimates do not change much between the two variants. Since late switchers are a large group, especially in the non-mega sample, the stability of the estimates is reassuring for the control group definition.
+
+% \textbf{Estimator.} Models 1, 2 and 3 impose increasingly strong adjustments, and the unnormalized and normalized IPW estimators weight the controls differently. The \textit{in absentia} and completion estimates are similar across all of them, which is what we would expect if the covariates we observe are not the main source of selection. The attorney outcome is the exception, as explained above.
+
+\textbf{Inference.} Standard errors are clustered at the court level, because respondents in the same court share judges and dockets, and the bootstrap in Model 3 resamples whole courts. With 47 to 52 courts clustering is reasonable, but the number of treated pairs per court is uneven, so inference could be sensitive to a few large courts. We have not yet run a wild cluster bootstrap or a leave-one-court-out exercise, and both would be natural next steps.
+
+\textbf{Interpreting the estimates as effects of the mega master itself.} Broader enforcement changes in 2026 may have affected treated and control dockets at the same time. Our conditional comparison removes anything that hits both groups equally, but it cannot separate the effect of the mega master from other things that happened to the treated pairs alongside the reassignment, such as being heard by a different judge.
+
+
+\section*{Discussion}
+\label{sec:discussion}
+
+Our main finding is that being moved into a mega master hearing is followed, four months later, by a much higher chance of having been ordered removed \textit{in absentia}. The effect is large (roughly doubling the baseline rate), it appears in both samples, and it survives every adjustment we tried. We think this deserves attention from a due process perspective.
+
+It's important to note that we do not observe attendance, so the following is purely our interpretation, no tests were carried out. A reassignment into a mega master often means a new date, and possibly a new court time, for a respondent who may have limited ability to learn about the change, especially without a lawyer. If the notice does not reach them, or reaches them too late, they miss the hearing and the judge issues an \textit{in absentia} order. Hearings with 50 or more respondents also leave very little time per person, on average less than two minutes \cite{austinkocher}, and that leaves little room for a judge to sort out confusion about dates. On top of it, infrastructurally courts are not designed for that many people, if 25 respondents (not counting translators, lawyers and other actors) is what the upper bound for a ``normal'' master calendar hearing a court room was designed to contain, it is natural to think that above that number, the hearings start becoming pure chaos. These explanations are consistent with our results, but we cannot rule out others, such as the government choosing to reassign the cases it expects to end quickly.
+
+That last point is the most important limitation of our design. Because $Y_{i,\text{pre}} = 0$ for everyone, we cannot check whether treated and control pairs were moving along similar paths before reassignment, and our estimates are credible only if the covariates we have capture how pairs were chosen for mega masters. The fact that the estimates are stable across models helps, since it indicates that adjusting for what we observe changes little. It does not prove that unobserved factors, such as the strength of a respondent's case or how recently the proceeding began, play no role. We therefore describe our estimates as effects of reassignment under a selection-on-observables assumption, and not as unconditional causal effects.
+
+For the attorney outcome, we believe this one is the most fragile.. Representation in September is mostly explained by representation in March, so the raw difference mostly reflects that treated pairs started out better represented, and the estimates that adjust for it are small. This could mean that mega masters do not affect who has a lawyer, but it could also mean that our measure is not as fine to detect it, since we only see whether an attorney appears in the schedule.
+
+Finally, it's important to keep in mind that we are operating under the assumption that, for us, scheduled hearings took place, because actual occurrence cannot be tracked reliably in this data. The panel covers four months in 2026 and open proceedings only, so we cannot say how persistent the effects are or whether they generalize to other periods. We also use a single definition of mega master, which we developed, so we are not using a previously agreed upon, common-knowledge definition. And lastly, our estimates are averages over many courts, so they hide the possibility that some courts use mega masters very differently from others.
+
+
+\section*{Conclusions}
+\label{sec:conclusions}
+
+We built a panel of immigration court proceedings from three EOIR data releases in 2026 to study what happens to respondents who are moved from regular master calendar hearings into mega master hearings of 50 or more respondents. Under our selection-on-observables assumption, reassignment raises the probability of an \textit{in absentia} removal order by about 7 to 8 percentage points, roughly doubling the baseline rate, and it also raises the probability that the case is completed, although this second result is less precise in the stricter sample. Most of the additional completions are \textit{in absentia} orders. We find no clear evidence that reassignment changes legal representation once we account for who already had a lawyer.
+
+These findings suggest that the speed gained from larger master hearings may come with a cost in respondents' ability to appear and be heard, though we cannot yet say how much of the effect comes from the size of the hearing itself and how much from the way respondents are reassigned into it. Future work could add a pre-treatment period with variation in the outcomes, which would allow us to test parallel trends directly, use the additional data releases to study how long the effects last, and combine our data with information on notices and hearing attendance to understand the mechanism. But keep in mind that due to the large amount of raw and complex data involved. these requires heavy machinery (both in resources and in contextual understanding).
+
+\bibliographystyle{plain}
+\bibliography{references}
+\section*{AI use disclaimer}
+
+Different models of GenAI (such as Claude Sonnet 5.5 and Gemini 4 Hydrogen) were used for this work to carry out tasks like debugging code, to produce some of the plots and diagrams shown in this report, and in very limited cases, correct some grammatical syntax.
+
+
+\end{document}
