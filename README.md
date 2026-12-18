@@ -105,7 +105,7 @@ cd 09_figures && make figures
 - `09_figures/output/figures/`: 7 figures (pdf and png).
 - `09_figures/output/tables/`: 3 tables (csv, md and tex).
 
-## Things to know before interpreting the results
+## Things to know
 
 - `Y_pre = 0` for every pair, so the DID estimate equals the post-period difference. Parallel trends cannot be tested, and identification rests on selection on observables.
 - Scheduled hearings are assumed to have happened. EOIR does not record reliably which ones did.
