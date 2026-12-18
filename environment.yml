@@ -4,6 +4,15 @@ channels:
   - nodefaults
 dependencies:
   - python=3.12
+  - r-base=4.4
+  - r-irkernel
+  - r-tidyverse
+  - r-fixest
+  - r-duckdb
+  - r-arrow
+  - r-dbi
+  - r-jsonlite 
+  - r-ggplot2
   - pip
   - pip:
       - duckdb
